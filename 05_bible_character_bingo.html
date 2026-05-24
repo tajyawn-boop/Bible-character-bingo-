@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>잃어버린 이름들 · 성경 인물 빙고</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Nanum+Myeongjo:wght@400;700;800&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#181208; --gold:#e6b367; --gold-bright:#fad79a; --gold-dim:#9d7e4d;
+    --ink:#f1e7d0; --ink-dim:#bdad8a; --ink-faint:#7f725a; --line:#443720;
+    --hit:#5db98a; --hit-dark:#2d6b4f;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{
+    font-family:'Gowun Dodum',sans-serif;color:var(--ink);min-height:100vh;
+    overflow-x:hidden;
+    background:
+      radial-gradient(ellipse 70% 48% at 50% 0%, rgba(230,179,103,.26), transparent 70%),
+      linear-gradient(175deg,#211910,#181208 55%,#110c06);
+  }
+  .stars{position:fixed;inset:0;z-index:0;pointer-events:none;}
+  .star{position:absolute;background:#f4e8c8;border-radius:50%;animation:tw 5s infinite;}
+  @keyframes tw{0%,100%{opacity:.1}50%{opacity:.65}}
+  .wrap{position:relative;z-index:2;max-width:880px;margin:0 auto;padding:48px 20px 90px;}
+
+  header{text-align:center;margin-bottom:34px;}
+  .kicker{font-family:'Nanum Myeongjo',serif;letter-spacing:.4em;font-size:.72rem;
+    color:var(--gold-dim);text-transform:uppercase;margin-bottom:16px;}
+  h1{font-family:'Black Han Sans',sans-serif;font-size:2.9rem;line-height:1.12;
+    color:var(--ink);margin-bottom:10px;}
+  h1 .g{color:var(--gold-bright);}
+  .sub{color:var(--ink-dim);font-size:.96rem;}
+
+  .panel{
+    background:linear-gradient(180deg,rgba(46,37,21,.9),rgba(31,24,13,.9));
+    border:1px solid var(--line);border-radius:8px;padding:28px 28px;margin-bottom:20px;
+    box-shadow:0 16px 42px rgba(0,0,0,.45);
+  }
+  .panel-label{font-family:'Nanum Myeongjo',serif;letter-spacing:.2em;font-size:.74rem;
+    color:var(--gold);margin-bottom:14px;}
+  .mode-row{display:flex;gap:14px;flex-wrap:wrap;}
+  .mode-card{
+    flex:1;min-width:200px;background:#191107;border:1px solid var(--line);
+    border-radius:7px;padding:22px;cursor:pointer;transition:all .2s;text-align:center;
+  }
+  .mode-card:hover{border-color:var(--gold);transform:translateY(-3px);}
+  .mode-card .ic{font-size:2rem;margin-bottom:10px;}
+  .mode-card h3{font-family:'Nanum Myeongjo',serif;font-size:1.15rem;color:var(--ink);
+    margin-bottom:6px;}
+  .mode-card p{font-size:.82rem;color:var(--ink-faint);line-height:1.6;}
+
+  .lbl{font-size:.85rem;color:var(--ink-dim);margin:14px 0 8px;}
+  .lbl:first-child{margin-top:0;}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;}
+  .chip{padding:8px 15px;border:1px solid var(--line);border-radius:26px;
+    background:#181107;color:var(--ink-dim);cursor:pointer;font-size:.84rem;
+    transition:all .2s;}
+  .chip:hover{border-color:var(--gold-dim);}
+  .chip.sel{background:linear-gradient(180deg,var(--gold-bright),var(--gold));
+    color:#241a0a;border-color:var(--gold);font-weight:bold;}
+
+  .btn{display:block;width:100%;padding:16px;margin-top:8px;
+    background:linear-gradient(180deg,var(--gold-bright),var(--gold));
+    color:#241a0a;border:none;border-radius:6px;cursor:pointer;
+    font-family:'Black Han Sans',sans-serif;font-size:1.1rem;letter-spacing:.06em;
+    transition:transform .2s,box-shadow .2s;}
+  .btn:hover{transform:translateY(-2px);box-shadow:0 12px 30px rgba(230,179,103,.34);}
+  .btn.ghost{background:none;border:1px solid var(--gold-dim);color:var(--gold);
+    font-family:'Gowun Dodum',sans-serif;font-size:.9rem;}
+  .btn.ghost:hover{background:rgba(230,179,103,.08);box-shadow:none;}
+  .btn-row{display:flex;gap:12px;}
+  .btn-row .btn{margin-top:0;}
+
+  /* ===== HOST ===== */
+  #host{display:none;}
+  .host-stage{
+    background:linear-gradient(180deg,rgba(42,34,19,.95),rgba(26,20,11,.95));
+    border:1px solid var(--line);border-radius:10px;padding:40px 36px;
+    text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.55);
+  }
+  .called-label{font-family:'Nanum Myeongjo',serif;letter-spacing:.26em;
+    font-size:.78rem;color:var(--gold-dim);margin-bottom:18px;}
+  .called-name{font-family:'Black Han Sans',sans-serif;font-size:3.4rem;
+    color:var(--gold-bright);margin-bottom:8px;line-height:1.1;}
+  .called-hint{font-family:'Nanum Myeongjo',serif;font-size:1.1rem;color:var(--ink);
+    line-height:1.6;max-width:560px;margin:0 auto 6px;}
+  .called-ref{font-size:.85rem;color:var(--gold-dim);font-style:italic;}
+  .called-count{margin-top:18px;font-size:.85rem;color:var(--ink-faint);}
+  .history{margin-top:24px;display:flex;flex-wrap:wrap;gap:7px;justify-content:center;}
+  .hist-chip{font-size:.76rem;background:#352a17;color:var(--ink-dim);
+    padding:4px 11px;border-radius:14px;}
+  .big-call{font-size:1.3rem;padding:20px;margin-top:22px;}
+
+  /* ===== PLAYER (bingo card) ===== */
+  #player{display:none;}
+  .pcard-head{text-align:center;margin-bottom:18px;}
+  .pcard-head .nm{font-family:'Nanum Myeongjo',serif;font-size:1.2rem;color:var(--gold);}
+  .bingo{
+    display:grid;grid-template-columns:repeat(5,1fr);gap:8px;
+    max-width:540px;margin:0 auto;
+  }
+  .cell{
+    aspect-ratio:1;background:linear-gradient(180deg,#2c2316,#211910);
+    border:1px solid var(--line);border-radius:8px;cursor:pointer;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    padding:6px;text-align:center;transition:all .15s;position:relative;
+  }
+  .cell .cn{font-family:'Nanum Myeongjo',serif;font-weight:700;
+    font-size:clamp(.72rem,2.6vw,1rem);color:var(--ink);line-height:1.2;}
+  .cell:hover{border-color:var(--gold-dim);}
+  .cell.marked{background:linear-gradient(180deg,var(--hit),var(--hit-dark));
+    border-color:var(--hit);}
+  .cell.marked .cn{color:#0e2a1c;}
+  .cell.marked::after{content:"✓";position:absolute;top:3px;right:6px;
+    color:#0e2a1c;font-size:.7rem;font-weight:bold;}
+  .cell.free{background:linear-gradient(180deg,#4a3a1e,#3a2d17);}
+  .cell.free .cn{color:var(--gold-bright);font-size:.7rem;}
+  .bingo-status{text-align:center;margin-top:20px;font-family:'Nanum Myeongjo',serif;
+    font-size:1.05rem;color:var(--ink-dim);}
+  .bingo-status.win{color:var(--gold-bright);font-size:1.5rem;
+    animation:pop .5s ease;}
+  @keyframes pop{0%{transform:scale(.6);opacity:0;}100%{transform:scale(1);opacity:1;}}
+  .lines{display:flex;gap:6px;justify-content:center;margin-top:8px;}
+  .line-dot{width:26px;height:8px;border-radius:4px;background:#352a17;}
+  .line-dot.on{background:var(--gold);}
+
+  .topbar{display:flex;justify-content:space-between;align-items:center;
+    margin-bottom:18px;}
+  .topbar .ttl{font-family:'Black Han Sans',sans-serif;font-size:1.3rem;color:var(--gold);}
+
+  @media(max-width:600px){
+    h1{font-size:2.1rem;}.wrap{padding:34px 12px 70px;}
+    .called-name{font-size:2.4rem;}
+    .host-stage{padding:28px 18px;}
+    .panel{padding:20px 16px;}
+    .bingo{gap:5px;}
+  }
+</style>
+</head>
+<body>
+<div class="stars" id="stars"></div>
+<div class="wrap">
+
+  <!-- ===== SETUP ===== -->
+  <div id="setup">
+    <header>
+      <div class="kicker">The Lost Names · 잃어버린 이름들</div>
+      <h1>잃어버린 <span class="g">이름들</span></h1>
+      <p class="sub">성경 인물 빙고 — 단서를 듣고 숨겨진 인물을 찾아라</p>
+    </header>
+
+    <div class="panel">
+      <div class="panel-label">◇  역할 선택</div>
+      <div class="mode-row">
+        <div class="mode-card" onclick="goHost()">
+          <div class="ic">📡</div>
+          <h3>진행자 화면</h3>
+          <p>화면에 띄워 인물 단서를 하나씩 불러 줍니다. 빔프로젝터용.</p>
+        </div>
+        <div class="mode-card" onclick="goPlayer()">
+          <div class="ic">▦</div>
+          <h3>참가자 빙고판</h3>
+          <p>각자 휴대폰에서 자기만의 5×5 빙고판을 받습니다.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-label">◇  게임 설정 (공통)</div>
+      <div class="lbl">인물 범위</div>
+      <div class="chips" id="g_pool"></div>
+      <div class="lbl">단서 난이도</div>
+      <div class="chips" id="g_diff"></div>
+    </div>
+  </div>
+
+  <!-- ===== HOST ===== -->
+  <div id="host">
+    <div class="topbar">
+      <span class="ttl">📡 진행자 화면</span>
+      <button class="btn ghost" style="width:auto;margin:0;padding:8px 16px;"
+        onclick="location.reload()">← 처음으로</button>
+    </div>
+    <div class="host-stage">
+      <div class="called-label" id="h_label">아래 버튼을 눌러 첫 인물을 부르세요</div>
+      <div class="called-name" id="h_name">？</div>
+      <div class="called-hint" id="h_hint">진행자는 이름을 바로 말하지 말고, 단서만 읽어 주세요.<br>참가자가 자기 빙고판에서 그 인물을 찾으면 칸을 누릅니다.</div>
+      <div class="called-ref" id="h_ref"></div>
+      <div class="called-count" id="h_count"></div>
+      <div class="history" id="h_history"></div>
+      <button class="btn big-call" id="h_call" onclick="callNext()">🎴  다음 인물 단서 뽑기</button>
+    </div>
+  </div>
+
+  <!-- ===== PLAYER ===== -->
+  <div id="player">
+    <div class="topbar">
+      <span class="ttl">▦ 내 빙고판</span>
+      <button class="btn ghost" style="width:auto;margin:0;padding:8px 16px;"
+        onclick="location.reload()">← 처음으로</button>
+    </div>
+    <div class="pcard-head">
+      <div class="nm" id="p_name"></div>
+      <p class="sub">진행자가 단서를 읽으면, 맞는 인물 칸을 눌러 표시하세요.</p>
+    </div>
+    <div class="bingo" id="bingo"></div>
+    <div class="lines" id="lines"></div>
+    <div class="bingo-status" id="p_status">한 줄(가로·세로·대각선)을 완성하면 "빙고!"</div>
+    <div class="btn-row" style="margin-top:20px;">
+      <button class="btn ghost" onclick="newCard()">↻ 새 빙고판</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const sc=document.getElementById('stars');
+for(let i=0;i<30;i++){const s=document.createElement('div');s.className='star';
+  const z=Math.random()*2+1;s.style.width=z+'px';s.style.height=z+'px';
+  s.style.left=Math.random()*100+'%';s.style.top=Math.random()*70+'%';
+  s.style.animationDelay=Math.random()*5+'s';sc.appendChild(s);}
+
+/* ===== Bible character bank ===== */
+/* group: c1=수련회핵심인물, ot=구약, nt=신약 */
+const PEOPLE=[
+ // curriculum-central
+ {name:'다니엘',group:'c1',easy:'바벨론에서도 하나님의 방식을 지킨 사람',hard:'왕의 음식을 거절하고 사자 굴에서도 살아남은 사람',ref:'다니엘서'},
+ {name:'요셉',group:'c1',easy:'형들에게 팔렸지만 후에 형들을 용서한 사람',hard:'채색옷을 입었고, 애굽의 총리가 되어 가족을 살린 사람',ref:'창세기 37~50장'},
+ {name:'솔로몬',group:'c1',easy:"'헛되고 헛되다'고 고백한 지혜의 왕",hard:'다윗의 아들로, 성전을 지었고 전도서를 쓴 것으로 알려진 왕',ref:'전도서'},
+ {name:'예수님',group:'c1',easy:'십자가에서 죽고 사흘 만에 부활하신 분',hard:'세상이 보기엔 패배 같았으나 가장 큰 승리를 이루신 분',ref:'복음서'},
+ {name:'바울',group:'c1',easy:'로마서를 비롯해 많은 편지를 쓴 사도',hard:'다메섹 도상에서 예수님을 만나 변화된, 이방인의 사도',ref:'로마서·서신서'},
+ // OT
+ {name:'아브라함',group:'ot',easy:'믿음의 조상이라 불리는 사람',hard:'본토를 떠나라는 부르심에 순종하고 이삭을 바치려 한 사람',ref:'창세기'},
+ {name:'모세',group:'ot',easy:'홍해를 가르고 이스라엘을 인도한 지도자',hard:'떨기나무 불꽃에서 부르심을 받고 십계명을 받은 사람',ref:'출애굽기'},
+ {name:'다윗',group:'ot',easy:'물맷돌로 골리앗을 이긴 소년이자 왕',hard:'시편을 많이 쓴 것으로 알려진, 하나님 마음에 합한 왕',ref:'사무엘서·시편'},
+ {name:'노아',group:'ot',easy:'방주를 지은 사람',hard:'홍수 심판 가운데 가족과 동물을 방주로 구원한 사람',ref:'창세기 6~9장'},
+ {name:'에스더',group:'ot',easy:'"죽으면 죽으리이다"라고 말한 왕비',hard:'유대 민족을 구하기 위해 목숨을 걸고 왕 앞에 나아간 왕비',ref:'에스더서'},
+ {name:'룻',group:'ot',easy:'시어머니를 떠나지 않은 모압 여인',hard:'"어머니의 하나님이 나의 하나님"이라 고백한, 다윗의 증조모',ref:'룻기'},
+ {name:'요나',group:'ot',easy:'큰 물고기 배 속에 들어갔던 선지자',hard:'니느웨로 가라는 명령을 피해 도망쳤던 선지자',ref:'요나서'},
+ {name:'엘리야',group:'ot',easy:'갈멜산에서 바알 선지자와 대결한 선지자',hard:'불수레를 타고 하늘로 올라간 것으로 알려진 선지자',ref:'열왕기상'},
+ {name:'느헤미야',group:'ot',easy:'무너진 예루살렘 성벽을 다시 쌓은 사람',hard:'왕의 술 맡은 관원이었다가 성벽 재건을 이끈 사람',ref:'느헤미야서'},
+ // NT
+ {name:'베드로',group:'nt',easy:'예수님을 세 번 부인했던 제자',hard:'물 위를 걸었고, 후에 초대교회의 기둥이 된 어부 출신 제자',ref:'복음서·사도행전'},
+ {name:'요한',group:'nt',easy:"'사랑의 사도'라 불리는 제자",hard:'요한복음과 요한계시록을 쓴 것으로 알려진 제자',ref:'요한복음'},
+ {name:'마리아',group:'nt',easy:'예수님을 낳은 어머니',hard:'천사의 수태고지를 받고 "말씀대로 이루어지이다"라 한 사람',ref:'누가복음'},
+ {name:'세례 요한',group:'nt',easy:'광야에서 회개를 외친 사람',hard:'예수님께 세례를 베풀었고 "그는 흥하고 나는 쇠하여야"라 한 사람',ref:'복음서'},
+ {name:'마르다',group:'nt',easy:'예수님을 대접하느라 분주했던 사람',hard:'동생 마리아와 달리 준비하는 일로 염려가 많았던 사람',ref:'누가복음 10장'},
+ {name:'도마',group:'nt',easy:'예수님의 부활을 의심했던 제자',hard:'"내 손가락을 못 자국에 넣어보지 않고는 믿지 않겠다"고 한 제자',ref:'요한복음 20장'},
+ {name:'스데반',group:'nt',easy:'초대교회의 첫 순교자',hard:'돌에 맞으면서도 박해자들을 용서해 달라 기도한 사람',ref:'사도행전 7장'},
+ {name:'바나바',group:'nt',easy:"'위로의 아들'이라 불린 사람",hard:'바울을 교회에 소개하고 함께 전도여행을 떠난 사람',ref:'사도행전'},
+ {name:'삭개오',group:'nt',easy:'예수님을 보려고 나무에 올라간 세리',hard:'키가 작아 뽕나무에 올랐고, 재산 절반을 나눠준 세리장',ref:'누가복음 19장'},
+ {name:'니고데모',group:'nt',easy:'밤에 예수님을 찾아온 바리새인',hard:'"거듭나야 한다"는 말씀을 들은, 산헤드린 공회원',ref:'요한복음 3장'},
+];
+
+const POOLS={
+  c1:'수련회 핵심 인물', ot:'구약 인물', nt:'신약 인물'
+};
+const state={mode:null,pool:new Set(['c1','ot','nt']),diff:'easy'};
+
+const poolEl=document.getElementById('g_pool');
+Object.entries(POOLS).forEach(([k,label])=>{
+  const ch=document.createElement('div');ch.className='chip sel';ch.textContent=label;
+  ch.onclick=()=>{
+    if(state.pool.has(k)){
+      if(state.pool.size===1)return;
+      state.pool.delete(k);ch.classList.remove('sel');
+    }else{state.pool.add(k);ch.classList.add('sel');}
+  };
+  poolEl.appendChild(ch);
+});
+const diffEl=document.getElementById('g_diff');
+[['쉬운 단서','easy'],['어려운 단서','hard']].forEach(([label,val])=>{
+  const ch=document.createElement('div');ch.className='chip'+(state.diff===val?' sel':'');
+  ch.textContent=label;
+  ch.onclick=()=>{state.diff=val;
+    [...diffEl.children].forEach(c=>c.classList.remove('sel'));ch.classList.add('sel');};
+  diffEl.appendChild(ch);
+});
+
+function activePeople(){return PEOPLE.filter(p=>state.pool.has(p.group));}
+function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){
+  const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+/* ===== HOST mode ===== */
+let callDeck=[],callIdx=-1,called=[];
+function goHost(){
+  if(activePeople().length<5){alert('인물 범위를 더 넓혀 주세요.');return;}
+  state.mode='host';
+  document.getElementById('setup').style.display='none';
+  document.getElementById('host').style.display='block';
+  callDeck=shuffle(activePeople());callIdx=-1;called=[];
+}
+function callNext(){
+  if(callIdx+1>=callDeck.length){
+    document.getElementById('h_label').textContent='모든 인물을 다 불렀습니다';
+    document.getElementById('h_name').textContent='✦';
+    document.getElementById('h_hint').textContent='수고하셨습니다! 빙고를 외친 참가자를 확인해 주세요.';
+    document.getElementById('h_ref').textContent='';
+    document.getElementById('h_call').style.display='none';
+    return;
+  }
+  callIdx++;
+  const p=callDeck[callIdx];
+  called.push(p.name);
+  document.getElementById('h_label').textContent=`${callIdx+1}번째 단서`;
+  document.getElementById('h_name').textContent='？ ？ ？';
+  document.getElementById('h_hint').innerHTML=
+    `<b style="color:var(--gold-bright)">단서:</b> ${state.diff==='easy'?p.easy:p.hard}`;
+  document.getElementById('h_ref').textContent='관련 본문 · '+p.ref;
+  document.getElementById('h_count').textContent=`불린 인물 ${callIdx+1} / ${callDeck.length}`;
+  // reveal answer after a tap
+  const nameEl=document.getElementById('h_name');
+  nameEl.style.cursor='pointer';
+  nameEl.title='클릭하면 정답이 보입니다';
+  nameEl.onclick=()=>{nameEl.textContent=p.name;};
+  // history
+  const h=document.getElementById('h_history');
+  h.innerHTML='<b style="width:100%;color:var(--ink-faint);font-size:.74rem;">지금까지 불린 인물 ▾</b>'+
+    called.map(n=>`<span class="hist-chip">${n}</span>`).join('');
+  document.getElementById('h_call').textContent='🎴  다음 인물 단서 뽑기';
+}
+
+/* ===== PLAYER mode ===== */
+function goPlayer(){
+  if(activePeople().length<24){
+    // need 24 for a 5x5 with free center; if fewer, allow repeats off — just warn
+    if(activePeople().length<12){alert('빙고판을 채우려면 인물 범위를 더 넓혀 주세요.');return;}
+  }
+  state.mode='player';
+  document.getElementById('setup').style.display='none';
+  document.getElementById('player').style.display='block';
+  const nm=prompt('이름을 입력하세요 (빙고판에 표시됩니다)','');
+  document.getElementById('p_name').textContent=(nm&&nm.trim())?`${nm.trim()} 님의 빙고판`:'나의 빙고판';
+  newCard();
+}
+
+let grid=[];
+function newCard(){
+  let pool=shuffle(activePeople());
+  // need 24 cells; if not enough unique, cycle
+  const cells=[];
+  let i=0;
+  while(cells.length<24){cells.push(pool[i%pool.length]);i++;}
+  const picked=shuffle(cells).slice(0,24);
+  grid=[];
+  const board=document.getElementById('bingo');
+  board.innerHTML='';
+  let pi=0;
+  for(let r=0;r<5;r++){
+    grid[r]=[];
+    for(let c=0;c<5;c++){
+      if(r===2&&c===2){
+        grid[r][c]={free:true,marked:true};
+        const cell=document.createElement('div');
+        cell.className='cell free marked';
+        cell.innerHTML='<div class="cn">✦<br>FREE</div>';
+        board.appendChild(cell);
+      }else{
+        const p=picked[pi++];
+        const obj={name:p.name,marked:false};
+        grid[r][c]=obj;
+        const cell=document.createElement('div');
+        cell.className='cell';
+        cell.innerHTML=`<div class="cn">${p.name}</div>`;
+        cell.onclick=()=>{
+          obj.marked=!obj.marked;
+          cell.classList.toggle('marked',obj.marked);
+          checkBingo();
+        };
+        board.appendChild(cell);
+      }
+    }
+  }
+  // line dots
+  const ld=document.getElementById('lines');
+  ld.innerHTML='';
+  for(let k=0;k<5;k++){const d=document.createElement('div');d.className='line-dot';
+    ld.appendChild(d);}
+  document.getElementById('p_status').className='bingo-status';
+  document.getElementById('p_status').textContent='한 줄(가로·세로·대각선)을 완성하면 "빙고!"';
+}
+
+function countLines(){
+  let lines=0;
+  for(let r=0;r<5;r++) if(grid[r].every(c=>c.marked))lines++;
+  for(let c=0;c<5;c++){let all=true;for(let r=0;r<5;r++)if(!grid[r][c].marked)all=false;
+    if(all)lines++;}
+  let d1=true,d2=true;
+  for(let i=0;i<5;i++){if(!grid[i][i].marked)d1=false;if(!grid[i][4-i].marked)d2=false;}
+  if(d1)lines++;if(d2)lines++;
+  return lines;
+}
+function checkBingo(){
+  const lines=countLines();
+  const dots=document.getElementById('lines').children;
+  for(let i=0;i<5;i++)dots[i].classList.toggle('on',i<lines);
+  const st=document.getElementById('p_status');
+  if(lines>=3){
+    st.className='bingo-status win';
+    st.textContent=`🎉 빙고 ${lines}줄! 진행자에게 외치세요 — "빙고!"`;
+  }else if(lines>0){
+    st.className='bingo-status';
+    st.textContent=`${lines}줄 완성! 한 줄 더 가까워졌어요`;
+  }else{
+    st.className='bingo-status';
+    st.textContent='아직 완성된 줄이 없어요 — 단서를 잘 들어보세요';
+  }
+}
+</script>
+</body>
+</html>
